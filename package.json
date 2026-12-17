@@ -1,0 +1,14 @@
+{
+  "name": "weirdcorner",
+  "version": "0.1.0",
+  "description": "Weird Corner: a forum where only vouched people can post, built on the open 3338 protocol (passkey-signed web of trust). Zero dependencies.",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/e2e.test.js",
+    "verify": "node bin/verify-feed.js"
+  }
+}
