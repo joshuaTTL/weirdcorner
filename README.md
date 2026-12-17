@@ -30,7 +30,22 @@ npm test           # end-to-end tests with a simulated passkey
 Open http://localhost:3000/join. **The first person to join becomes the founding
 member** and moderator. Passkeys work on `localhost` without HTTPS.
 
-## Deploy
+## Deploy on your own server
+
+On a fresh Ubuntu or Debian server, as root:
+
+```sh
+git clone https://github.com/joshuaTTL/weirdcorner.git /opt/weirdcorner
+bash /opt/weirdcorner/deploy/setup.sh forum.example.org
+```
+
+The script installs Docker and Caddy from the distribution's packages, runs the
+app behind HTTPS, stores data in `/var/lib/weirdcorner`, schedules a nightly
+database backup, and enables a firewall for SSH, HTTP and HTTPS only. When it
+finishes it prints the server's address for your DNS A record and the setup
+token for claiming the founding seat. Run it again with no arguments to update.
+
+## Deploy elsewhere
 
 Any host that can run the included `Dockerfile` (or plain `npm start`) works.
 You need HTTPS and a persistent disk.
@@ -83,6 +98,7 @@ reports how many members are reachable from the founding members.
 | `lib/views.js`, `public/` | Pages, browser script, styles |
 | `bin/verify-feed.js` | Independent feed verifier |
 | `test/` | End-to-end tests and a software passkey |
+| `deploy/setup.sh` | One-command install and update for your own server |
 
 ## Known limits of this version
 

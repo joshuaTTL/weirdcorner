@@ -1,0 +1,9 @@
+.git
+.env
+data
+node_modules
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+HANDOFF.md
