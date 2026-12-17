@@ -47,11 +47,22 @@ esac
 
 echo "==> Installing packages"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y docker.io caddy git ufw sqlite3 curl openssl cron
+# A new server usually runs its own package update in its first minutes and holds the package
+# lock while it does. Wait for it and try again instead of stopping.
+apt_get() {
+  local attempt
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if apt-get -o DPkg::Lock::Timeout=300 "$@"; then return 0; fi
+    echo "apt-get $1 did not finish (attempt $attempt of 10); trying again in 15 seconds" >&2
+    sleep 15
+  done
+  return 1
+}
+apt_get update -y
+apt_get install -y docker.io caddy git ufw sqlite3 curl openssl cron
 # Current Docker wants this plugin for "docker build". Older distributions do not package it
 # and build without it, so it is fine if this one is not found.
-apt-get install -y docker-buildx >/dev/null 2>&1 || true
+apt-get -o DPkg::Lock::Timeout=300 install -y docker-buildx >/dev/null 2>&1 || true
 systemctl enable --now docker >/dev/null 2>&1 || true
 
 echo "==> Fetching the code"
