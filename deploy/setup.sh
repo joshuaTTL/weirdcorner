@@ -7,6 +7,7 @@
 # What it sets up, all from the distribution's own packages:
 #   - the app in a Docker container, listening only on 127.0.0.1:3000
 #   - Caddy in front of it, which obtains and renews the HTTPS certificate
+#     (if www.<domain> points to the same address, it redirects to <domain>)
 #   - data in /var/lib/weirdcorner, settings in /etc/weirdcorner.env
 #   - a nightly database backup in /var/backups/weirdcorner (14 days kept)
 #   - a firewall allowing only SSH (22), HTTP (80) and HTTPS (443)
@@ -119,6 +120,18 @@ $DOMAIN {
 	reverse_proxy 127.0.0.1:3000
 }
 CADDY
+# Many registrars create "www" as an alias of the bare domain. If it leads to the same address,
+# answer there too and send visitors on to the real one instead of failing with a certificate error.
+site_ips="$(getent ahostsv4 "$DOMAIN" | awk '{print $1}' | sort -u || true)"
+www_ips="$(getent ahostsv4 "www.$DOMAIN" | awk '{print $1}' | sort -u || true)"
+if [ -n "$www_ips" ] && [ "$www_ips" = "$site_ips" ]; then
+  echo "    www.$DOMAIN leads to the same address; it will redirect to $DOMAIN"
+  cat >> /etc/caddy/Caddyfile <<CADDY
+www.$DOMAIN {
+	redir https://$DOMAIN{uri} permanent
+}
+CADDY
+fi
 systemctl enable caddy >/dev/null 2>&1 || true
 systemctl restart caddy
 

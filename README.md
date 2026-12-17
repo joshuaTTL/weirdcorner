@@ -44,6 +44,7 @@ app behind HTTPS, stores data in `/var/lib/weirdcorner`, schedules a nightly
 database backup, and enables a firewall for SSH, HTTP and HTTPS only. When it
 finishes it prints the server's address for your DNS A record and the setup
 token for claiming the founding seat. Run it again with no arguments to update.
+If `www.` of your domain points to the same server, it redirects to the bare domain.
 
 ## Deploy elsewhere
 
